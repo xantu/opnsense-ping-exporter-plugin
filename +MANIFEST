@@ -1,4 +1,5 @@
 name: os-ping_exporter
+origin: os/ping_exporter
 version: "0.0.0"
 comment: "Ping Exporter OPNsense Plugin"
 desc: "Prometheus ping exporter plugin for OPNsense"
