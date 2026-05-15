@@ -16,6 +16,7 @@ jobs:
     env:
       PING_EXPORTER_REPO: czerwonk/ping_exporter
       FREEBSD_RELEASE: '14.3'
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -62,8 +63,22 @@ jobs:
           chmod +x ./build_freebsd_pkg.sh
           FREEBSD_VERSION="$(freebsd-version | cut -d- -f1)" ./build_freebsd_pkg.sh "${{ steps.version.outputs.version }}"
 
+      - name: Pull built package from VM to host
+        shell: bash
+        run: |
+          set -e
+          mkdir -p dist
+          pkg_path=$(freebsd sh -c 'cd "$GITHUB_WORKSPACE" && ls dist/os-ping_exporter-${{ steps.version.outputs.short_version }}-freebsd-*.pkg 2>/dev/null | head -n1')
+          echo "VM package path: $pkg_path"
+          if [ -z "$pkg_path" ]; then
+            echo "No package found in VM dist/"
+            exit 1
+          fi
+          freebsd cat "$pkg_path" > "dist/$(basename "$pkg_path")"
+          ls -la dist
+
       - name: Upload package artifact
         uses: actions/upload-artifact@v4
         with:
           name: os-ping_exporter-plugin-package
-          path: dist/os-ping_exporter-${{ steps.version.outputs.short_version }}-freebsd-*.pkg
+          path: dist/*.pkg

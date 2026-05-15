@@ -19,7 +19,8 @@ BINARY_PATH="$BINARY_DIR/ping_exporter"
 SRC_DIR="$REPO_ROOT/src"
 MANIFEST_PATH="$REPO_ROOT/+MANIFEST"
 DIST_DIR="$REPO_ROOT/dist"
-PKG_NAME="os-ping_exporter-${SHORT_VERSION}.pkg"
+PKG_BASE_NAME="os-ping_exporter-${SHORT_VERSION}"
+PKG_NAME="${PKG_BASE_NAME}.pkg"
 PKG_PATH="$DIST_DIR/$PKG_NAME"
 TMPDIR="$(mktemp -d)"
 trap 'rm -rf "$TMPDIR"' EXIT
@@ -104,9 +105,10 @@ if [ ! -f "$PKG_PATH" ]; then
 fi
 
 if [ -n "${FREEBSD_VERSION:-}" ]; then
-    TARGET_NAME="os-ping_exporter-${SHORT_VERSION}-freebsd-${FREEBSD_VERSION}.pkg"
-    cp "$PKG_PATH" "$DIST_DIR/$TARGET_NAME"
-    echo "Packaged $PKG_PATH and $DIST_DIR/$TARGET_NAME"
+    PKG_NAME="${PKG_BASE_NAME}-freebsd-${FREEBSD_VERSION}.pkg"
+    PKG_PATH="$DIST_DIR/$PKG_NAME"
+    mv "$DIST_DIR/${PKG_BASE_NAME}.pkg" "$PKG_PATH"
+    echo "Packaged $PKG_PATH"
 else
     echo "Packaged $PKG_PATH"
 fi
