@@ -7,7 +7,7 @@ arch: freebsd:*
 prefix: /usr/local
 maintainer: "you@example.com"
 www: ""
-licenses: MIT
+licenses: ["MIT"]
 files: {
   /usr/local/bin/ping_exporter: "-"
   /usr/local/etc/inc/plugins.inc.d/ping_exporter.inc: "-"
