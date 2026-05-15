@@ -14,8 +14,9 @@ fi
 VERSION="$1"
 SHORT_VERSION="${VERSION#v}"
 REPO="czerwonk/ping_exporter"
-BINARY_DIR="src/usr/local/bin"
+BINARY_DIR="$REPO_ROOT/src/usr/local/bin"
 BINARY_PATH="$BINARY_DIR/ping_exporter"
+SRC_DIR="$REPO_ROOT/src"
 MANIFEST_PATH="$REPO_ROOT/+MANIFEST"
 DIST_DIR="$REPO_ROOT/dist"
 PKG_NAME="os-ping_exporter-${SHORT_VERSION}.pkg"
@@ -25,6 +26,8 @@ trap 'rm -rf "$TMPDIR"' EXIT
 
 echo "Repo root: $REPO_ROOT"
 echo "PWD: $(pwd)"
+echo "MANIFEST_PATH: $MANIFEST_PATH"
+echo "SRC_DIR: $SRC_DIR"
 
 echo "Checking for manifest at $MANIFEST_PATH"
 if [ ! -f "$MANIFEST_PATH" ]; then
@@ -87,7 +90,7 @@ fi
 awk -v version="$SHORT_VERSION" 'BEGIN { updated=0 } /^version:/ { print "version: \"" version "\""; updated=1; next } { print } END { if (!updated) exit 1 }' "$MANIFEST_PATH" > "$TMPDIR/MANIFEST"
 cat "$TMPDIR/MANIFEST" > "$MANIFEST_PATH"
 
-pkg create -M "$MANIFEST_PATH" -r src -o "$DIST_DIR"
+pkg create -M "$MANIFEST_PATH" -r "$SRC_DIR" -o "$DIST_DIR"
 
 if [ ! -f "$PKG_PATH" ]; then
     echo "Expected package not found: $PKG_PATH"

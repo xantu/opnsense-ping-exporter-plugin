@@ -55,9 +55,12 @@ jobs:
         shell: freebsd {0}
         run: |
           set -e
+          echo "GITHUB_WORKSPACE=$GITHUB_WORKSPACE"
           cd "$GITHUB_WORKSPACE"
+          pwd
+          ls -la
           chmod +x ./build_freebsd_pkg.sh
-          FREEBSD_VERSION=${{ steps.freebsd_version.outputs.freebsd_version }} ./build_freebsd_pkg.sh "${{ steps.version.outputs.version }}"
+          FREEBSD_VERSION="${{ steps.freebsd_version.outputs.freebsd_version }}" ./build_freebsd_pkg.sh "${{ steps.version.outputs.version }}"
 
       - name: Upload package artifact
         uses: actions/upload-artifact@v4
