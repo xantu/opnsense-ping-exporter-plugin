@@ -1,0 +1,14 @@
+<form>
+    <field>
+        <id>ping_exporter.general.enabled</id>
+        <label>Enable Ping Exporter</label>
+        <type>checkbox</type>
+        <help>Enable or disable the ping_exporter service.</help>
+    </field>
+    <field>
+        <id>ping_exporter.general.config</id>
+        <label>Config YAML</label>
+        <type>textarea</type>
+        <help>Edit the YAML configuration for ping_exporter.</help>
+    </field>
+</form>

@@ -1,0 +1,3 @@
+#!/bin/sh
+set -e
+configctl ping_exporter stop 2>/dev/null || true
