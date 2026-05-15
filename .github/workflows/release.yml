@@ -82,6 +82,16 @@ jobs:
           scp -o StrictHostKeyChecking=no freebsd:"$pkg_path" dist/
           ls -la dist
 
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: ${{ steps.version.outputs.version }}
+          name: ${{ steps.version.outputs.version }}
+          body: "OPNsense ping_exporter plugin package for ${{ steps.version.outputs.version }}"
+          files: dist/*.pkg
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Upload package artifact
         uses: actions/upload-artifact@v4
         with:
