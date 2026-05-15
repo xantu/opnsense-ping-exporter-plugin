@@ -1,5 +1,8 @@
 name: Package OPNsense ping_exporter plugin
 
+permissions:
+  contents: write
+
 on:
   push:
     tags:
