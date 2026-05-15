@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OPNsense ping_exporter pkg repository</title>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; margin: 2rem; color: #222; }
+    pre { background: #f7f7f7; padding: 1rem; border-radius: 6px; overflow-x: auto; }
+    code { font-family: Menlo, Monaco, Consolas, 'Courier New', monospace; }
+  </style>
+</head>
+<body>
+  <h1>OPNsense ping_exporter pkg repository</h1>
+  <p>This site hosts a FreeBSD pkg repository for the <strong>os-ping_exporter</strong> OPNsense plugin.</p>
+  <p>Use this repository to install or upgrade the plugin directly from OPNsense.</p>
+
+  <h2>Configure OPNsense</h2>
+  <p>Create a repo file at <code>/usr/local/etc/pkg/repos/ping_exporter.conf</code> with the following contents:</p>
+  <pre><code>ping_exporter: {
+  url: "pkg+https://&lt;username&gt;.github.io/&lt;repository&gt;/",
+  mirror_type: "http",
+  enabled: yes
+}
+</code></pre>
+  <p>Replace <code>&lt;username&gt;</code> and <code>&lt;repository&gt;</code> with the actual GitHub Pages URL for this repository.</p>
+
+  <h2>Install or upgrade</h2>
+  <pre><code>pkg update
+pkg install os-ping_exporter
+pkg upgrade os-ping_exporter
+</code></pre>
+
+  <h2>Notes</h2>
+  <ul>
+    <li>Packages are published from the <code>gh-pages</code> branch.</li>
+    <li>If a release version already exists, the workflow will publish a suffix like <code>1.2.1-2</code>.</li>
+    <li>The package includes the MIT license.</li>
+  </ul>
+</body>
+</html>

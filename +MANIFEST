@@ -7,10 +7,14 @@ arch: freebsd:*
 prefix: /usr/local
 maintainer: "you@example.com"
 www: ""
+licenses: {
+  /usr/local/share/licenses/os-ping_exporter/LICENSE: "MIT"
+}
 files: {
   /usr/local/bin/ping_exporter: "-"
   /usr/local/etc/inc/plugins.inc.d/ping_exporter.inc: "-"
   /usr/local/opnsense/mvc/app/controllers/OPNsense/PingExporter/IndexController.php: "-"
+  /usr/local/share/licenses/os-ping_exporter/LICENSE: "-"
   /usr/local/opnsense/mvc/app/controllers/OPNsense/PingExporter/Api/ServiceController.php: "-"
   /usr/local/opnsense/mvc/app/controllers/OPNsense/PingExporter/forms/general.xml: "-"
   /usr/local/opnsense/mvc/app/models/OPNsense/PingExporter/PingExporter.php: "-"

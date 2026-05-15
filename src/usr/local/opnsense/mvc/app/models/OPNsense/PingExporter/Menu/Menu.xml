@@ -1,9 +1,10 @@
 <menu>
     <Services>
-        <PingExporter order="790">
+        <PingExporter>
             <url>/ui/OPNsense/PingExporter/</url>
             <visiblename>Ping Exporter</visiblename>
             <cssclass>fa fa-heartbeat</cssclass>
+            <order>790</order>
         </PingExporter>
     </Services>
 </menu>
