@@ -68,13 +68,13 @@ jobs:
         run: |
           set -e
           mkdir -p dist
-          pkg_path=$(freebsd 'sh -lc "cd \"$GITHUB_WORKSPACE\" && ls dist/os-ping_exporter-${{ steps.version.outputs.short_version }}-freebsd-*.pkg 2>/dev/null | head -n1"')
+          pkg_path=$(freebsd ls "$GITHUB_WORKSPACE"/dist/os-ping_exporter-${{ steps.version.outputs.short_version }}-freebsd-*.pkg 2>/dev/null | head -n1)
           echo "VM package path: $pkg_path"
           if [ -z "$pkg_path" ]; then
             echo "No package found in VM dist/"
             exit 1
           fi
-          freebsd "sh -lc 'cat \"$pkg_path\"'" > "dist/$(basename "$pkg_path")"
+          freebsd cat "$pkg_path" > "dist/$(basename "$pkg_path")"
           ls -la dist
 
       - name: Upload package artifact
