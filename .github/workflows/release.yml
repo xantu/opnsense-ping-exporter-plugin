@@ -68,6 +68,20 @@ jobs:
           chmod +x ./build_freebsd_pkg.sh
           FREEBSD_VERSION="$(freebsd-version | cut -d- -f1)" ./build_freebsd_pkg.sh "${{ steps.version.outputs.version }}"
 
+      - name: Pull built package from VM to host
+        shell: bash
+        run: |
+          set -e
+          mkdir -p dist
+          pkg_path=$(ssh -o StrictHostKeyChecking=no freebsd "cd '$GITHUB_WORKSPACE' && ls dist/os-ping_exporter-${{ steps.version.outputs.short_version }}-freebsd-*.pkg 2>/dev/null | head -n1")
+          echo "VM package path: $pkg_path"
+          if [ -z "$pkg_path" ]; then
+            echo "No package found in VM dist/"
+            exit 1
+          fi
+          scp -o StrictHostKeyChecking=no freebsd:"$pkg_path" dist/
+          ls -la dist
+
       - name: Upload package artifact
         uses: actions/upload-artifact@v4
         with:
