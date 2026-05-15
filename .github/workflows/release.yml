@@ -66,4 +66,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: os-ping_exporter-plugin-package
-          path: dist/os-ping_exporter-${{ steps.version.outputs.short_version }}-freebsd-${{ steps.freebsd_version.outputs.freebsd_version }}.pkg
+          path: dist/os-ping_exporter-${{ steps.version.outputs.short_version }}-freebsd-*.pkg
