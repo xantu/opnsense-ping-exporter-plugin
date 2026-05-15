@@ -32,7 +32,14 @@ DOWNLOAD_URL="https://github.com/$REPO/releases/download/$VERSION/ping_exporter_
 
 fetch_binary() {
     echo "Downloading upstream FreeBSD binary from $DOWNLOAD_URL"
-    curl -L --fail -o "$TMPDIR/ping_exporter.tar.gz" "$DOWNLOAD_URL"
+    if command -v curl >/dev/null 2>&1; then
+        curl -L --fail -o "$TMPDIR/ping_exporter.tar.gz" "$DOWNLOAD_URL"
+    elif command -v fetch >/dev/null 2>&1; then
+        fetch -o "$TMPDIR/ping_exporter.tar.gz" "$DOWNLOAD_URL"
+    else
+        echo "No HTTP downloader available (curl or fetch)."
+        return 1
+    fi
     tar -xzf "$TMPDIR/ping_exporter.tar.gz" -C "$TMPDIR"
     if [ ! -f "$TMPDIR/ping_exporter" ]; then
         echo "Expected binary not found in archive"
@@ -50,12 +57,15 @@ build_from_source() {
     cd "$TMPDIR/src"
     env GOOS=freebsd GOARCH=amd64 go build -o "$BINARY_PATH"
     chmod +x "$BINARY_PATH"
+    cd "$REPO_ROOT"
 }
 
 if ! fetch_binary; then
     echo "Download failed; falling back to source build."
     build_from_source
 fi
+
+cd "$REPO_ROOT"
 
 if [ ! -f "$BINARY_PATH" ]; then
     echo "Failed to obtain ping_exporter binary."
