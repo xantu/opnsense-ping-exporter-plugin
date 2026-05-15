@@ -73,7 +73,7 @@ jobs:
         run: |
           set -e
           mkdir -p dist
-          pkg_path=$(ssh -o StrictHostKeyChecking=no freebsd "cd '$GITHUB_WORKSPACE' && ls dist/os-ping_exporter-${{ steps.version.outputs.short_version }}-freebsd-*.pkg 2>/dev/null | head -n1")
+          pkg_path=$(ssh -o StrictHostKeyChecking=no freebsd "cd '$GITHUB_WORKSPACE' && printf '%s\n' \"\$PWD\"/dist/os-ping_exporter-${{ steps.version.outputs.short_version }}-freebsd-*.pkg | head -n1")
           echo "VM package path: $pkg_path"
           if [ -z "$pkg_path" ]; then
             echo "No package found in VM dist/"
