@@ -78,6 +78,11 @@ fi
 
 cd "$REPO_ROOT"
 
+if [ -z "${FREEBSD_VERSION:-}" ] && command -v freebsd-version >/dev/null 2>&1; then
+    FREEBSD_VERSION="$(freebsd-version | cut -d- -f1)"
+    echo "FREEBSD_VERSION fallback from freebsd-version: $FREEBSD_VERSION"
+fi
+
 if [ ! -f "$BINARY_PATH" ]; then
     echo "Failed to obtain ping_exporter binary."
     exit 1
