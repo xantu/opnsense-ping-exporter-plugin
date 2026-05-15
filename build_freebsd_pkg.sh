@@ -1,6 +1,10 @@
 #!/bin/sh
 set -eu
 
+SCRIPT_DIR="$(cd "$(dirname "$0")" >/dev/null 2>&1 && pwd)"
+REPO_ROOT="$SCRIPT_DIR"
+cd "$REPO_ROOT"
+
 if [ $# -ne 1 ]; then
     echo "Usage: $0 <version>"
     echo "Example: $0 v1.2.1"
@@ -14,6 +18,13 @@ BINARY_DIR="src/usr/local/bin"
 BINARY_PATH="$BINARY_DIR/ping_exporter"
 TMPDIR="$(mktemp -d)"
 trap 'rm -rf "$TMPDIR"' EXIT
+
+if [ ! -f "+MANIFEST" ]; then
+    echo "+MANIFEST not found in $REPO_ROOT"
+    echo "Contents of $REPO_ROOT:"
+    ls -la "$REPO_ROOT"
+    exit 1
+fi
 
 mkdir -p "$BINARY_DIR"
 
@@ -60,4 +71,11 @@ cat "$TMPDIR/MANIFEST" > +MANIFEST
 
 pkg create -M +MANIFEST -r src -o dist/
 
-echo "Packaged dist/os-ping_exporter-${SHORT_VERSION}.pkg"
+PACKAGE_NAME="os-ping_exporter-${SHORT_VERSION}.pkg"
+if [ -n "${FREEBSD_VERSION:-}" ]; then
+    TARGET_NAME="os-ping_exporter-${SHORT_VERSION}-freebsd-${FREEBSD_VERSION}.pkg"
+    cp "dist/$PACKAGE_NAME" "dist/$TARGET_NAME"
+    echo "Packaged dist/$PACKAGE_NAME and dist/$TARGET_NAME"
+else
+    echo "Packaged dist/$PACKAGE_NAME"
+fi

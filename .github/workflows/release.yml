@@ -43,16 +43,24 @@ jobs:
           release: ${{ env.FREEBSD_RELEASE }}
           usesh: true
 
+      - name: Query FreeBSD version
+        id: freebsd_version
+        shell: freebsd {0}
+        run: |
+          set -e
+          freebsd_version=$(freebsd-version)
+          echo "freebsd_version=$freebsd_version" >> "$GITHUB_OUTPUT"
+
       - name: Package plugin inside FreeBSD VM
         shell: freebsd {0}
         run: |
           set -e
           cd "$GITHUB_WORKSPACE"
           chmod +x ./build_freebsd_pkg.sh
-          ./build_freebsd_pkg.sh "${{ steps.version.outputs.version }}"
+          FREEBSD_VERSION=${{ steps.freebsd_version.outputs.freebsd_version }} ./build_freebsd_pkg.sh "${{ steps.version.outputs.version }}"
 
       - name: Upload package artifact
         uses: actions/upload-artifact@v4
         with:
           name: os-ping_exporter-plugin-package
-          path: dist/os-ping_exporter-${{ steps.version.outputs.short_version }}.pkg
+          path: dist/os-ping_exporter-${{ steps.version.outputs.short_version }}-freebsd-${{ steps.freebsd_version.outputs.freebsd_version }}.pkg

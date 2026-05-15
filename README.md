@@ -39,6 +39,7 @@ This script will:
 - fall back to building it from source if the binary is unavailable
 - update `+MANIFEST` with the requested version
 - run `pkg create -M +MANIFEST -r src -o dist/`
+- copy the generated package to include the FreeBSD version in the filename when available
 
 ## Access control
 
