@@ -16,10 +16,18 @@ SHORT_VERSION="${VERSION#v}"
 REPO="czerwonk/ping_exporter"
 BINARY_DIR="src/usr/local/bin"
 BINARY_PATH="$BINARY_DIR/ping_exporter"
+MANIFEST_PATH="$REPO_ROOT/+MANIFEST"
+DIST_DIR="$REPO_ROOT/dist"
+PKG_NAME="os-ping_exporter-${SHORT_VERSION}.pkg"
+PKG_PATH="$DIST_DIR/$PKG_NAME"
 TMPDIR="$(mktemp -d)"
 trap 'rm -rf "$TMPDIR"' EXIT
 
-if [ ! -f "+MANIFEST" ]; then
+echo "Repo root: $REPO_ROOT"
+echo "PWD: $(pwd)"
+
+echo "Checking for manifest at $MANIFEST_PATH"
+if [ ! -f "$MANIFEST_PATH" ]; then
     echo "+MANIFEST not found in $REPO_ROOT"
     echo "Contents of $REPO_ROOT:"
     ls -la "$REPO_ROOT"
@@ -72,20 +80,25 @@ if [ ! -f "$BINARY_PATH" ]; then
     exit 1
 fi
 
-if [ ! -d "dist" ]; then
-    mkdir -p dist
+if [ ! -d "$DIST_DIR" ]; then
+    mkdir -p "$DIST_DIR"
 fi
 
-awk -v version="$SHORT_VERSION" 'BEGIN { updated=0 } /^version:/ { print "version: \"" version "\""; updated=1; next } { print } END { if (!updated) exit 1 }' +MANIFEST > "$TMPDIR/MANIFEST"
-cat "$TMPDIR/MANIFEST" > +MANIFEST
+awk -v version="$SHORT_VERSION" 'BEGIN { updated=0 } /^version:/ { print "version: \"" version "\""; updated=1; next } { print } END { if (!updated) exit 1 }' "$MANIFEST_PATH" > "$TMPDIR/MANIFEST"
+cat "$TMPDIR/MANIFEST" > "$MANIFEST_PATH"
 
-pkg create -M +MANIFEST -r src -o dist/
+pkg create -M "$MANIFEST_PATH" -r src -o "$DIST_DIR"
 
-PACKAGE_NAME="os-ping_exporter-${SHORT_VERSION}.pkg"
+if [ ! -f "$PKG_PATH" ]; then
+    echo "Expected package not found: $PKG_PATH"
+    ls -la "$DIST_DIR"
+    exit 1
+fi
+
 if [ -n "${FREEBSD_VERSION:-}" ]; then
     TARGET_NAME="os-ping_exporter-${SHORT_VERSION}-freebsd-${FREEBSD_VERSION}.pkg"
-    cp "dist/$PACKAGE_NAME" "dist/$TARGET_NAME"
-    echo "Packaged dist/$PACKAGE_NAME and dist/$TARGET_NAME"
+    cp "$PKG_PATH" "$DIST_DIR/$TARGET_NAME"
+    echo "Packaged $PKG_PATH and $DIST_DIR/$TARGET_NAME"
 else
-    echo "Packaged dist/$PACKAGE_NAME"
+    echo "Packaged $PKG_PATH"
 fi
