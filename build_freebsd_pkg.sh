@@ -5,14 +5,20 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" >/dev/null 2>&1 && pwd)"
 REPO_ROOT="$SCRIPT_DIR"
 cd "$REPO_ROOT"
 
-if [ $# -ne 1 ]; then
-    echo "Usage: $0 <version>"
-    echo "Example: $0 v1.2.1"
+if [ $# -eq 1 ]; then
+    UPSTREAM_VERSION="$1"
+    PACKAGE_VERSION="${UPSTREAM_VERSION#v}"
+elif [ $# -eq 2 ]; then
+    UPSTREAM_VERSION="$1"
+    PACKAGE_VERSION="$2"
+else
+    echo "Usage: $0 <upstream-version> [<package-version>]"
+    echo "Example: $0 v1.2.1 v1.2.1-2"
     exit 1
 fi
 
-VERSION="$1"
-SHORT_VERSION="${VERSION#v}"
+UPSTREAM_SHORT_VERSION="${UPSTREAM_VERSION#v}"
+SHORT_VERSION="${PACKAGE_VERSION#v}"
 REPO="czerwonk/ping_exporter"
 BINARY_DIR="$REPO_ROOT/src/usr/local/bin"
 BINARY_PATH="$BINARY_DIR/ping_exporter"
@@ -40,7 +46,7 @@ fi
 
 mkdir -p "$BINARY_DIR"
 
-DOWNLOAD_URL="https://github.com/$REPO/releases/download/$VERSION/ping_exporter_${SHORT_VERSION}_freebsd_amd64.tar.gz"
+DOWNLOAD_URL="https://github.com/$REPO/releases/download/$UPSTREAM_VERSION/ping_exporter_${UPSTREAM_SHORT_VERSION}_freebsd_amd64.tar.gz"
 
 fetch_binary() {
     echo "Downloading upstream FreeBSD binary from $DOWNLOAD_URL"
@@ -65,7 +71,7 @@ fetch_binary() {
 build_from_source() {
     echo "Downloading source and building ping_exporter from source"
     pkg install -y git go
-    git clone --depth 1 --branch "$VERSION" "https://github.com/$REPO.git" "$TMPDIR/src"
+    git clone --depth 1 --branch "$UPSTREAM_VERSION" "https://github.com/$REPO.git" "$TMPDIR/src"
     cd "$TMPDIR/src"
     env GOOS=freebsd GOARCH=amd64 go build -o "$BINARY_PATH"
     chmod +x "$BINARY_PATH"

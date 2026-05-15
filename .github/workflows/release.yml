@@ -11,8 +11,8 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Upstream ping_exporter version tag, e.g. v1.2.1'
-        required: true
+        description: 'Upstream ping_exporter version tag, e.g. v1.2.1. Leave empty to use the latest upstream release.'
+        required: false
 
 jobs:
   package:
@@ -40,8 +40,14 @@ jobs:
             INPUT_VERSION="${{ github.event.inputs.version }}"
           fi
           if [ -z "$INPUT_VERSION" ]; then
-            echo "No version provided"
-            exit 1
+            echo "Looking up latest upstream ping_exporter release..."
+            latest=$(curl -s -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${{ env.PING_EXPORTER_REPO }}/releases/latest")
+            INPUT_VERSION=$(echo "$latest" | python3 -c 'import sys, json; obj=json.load(sys.stdin); print(obj.get("tag_name", ""))')
+            if [ -z "$INPUT_VERSION" ]; then
+              echo "Failed to determine latest upstream release"
+              echo "$latest"
+              exit 1
+            fi
           fi
           BASE_VERSION="${INPUT_VERSION#v}"
           RELEASE_VERSION="$BASE_VERSION"
@@ -63,7 +69,8 @@ jobs:
             RELEASE_VERSION="${BASE_VERSION}-$count"
             release_tag="v$RELEASE_VERSION"
           done
-          echo "version=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
+          echo "upstream_version=$BASE_VERSION" >> "$GITHUB_OUTPUT"
+          echo "package_version=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
           echo "release_tag=$release_tag" >> "$GITHUB_OUTPUT"
           echo "short_version=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
 
@@ -91,7 +98,7 @@ jobs:
           pwd
           ls -la
           chmod +x ./build_freebsd_pkg.sh
-          FREEBSD_VERSION="$(freebsd-version | cut -d- -f1)" ./build_freebsd_pkg.sh "${{ steps.version.outputs.version }}"
+          FREEBSD_VERSION="$(freebsd-version | cut -d- -f1)" ./build_freebsd_pkg.sh "${{ steps.version.outputs.upstream_version }}" "${{ steps.version.outputs.package_version }}"
 
       - name: Pull built package and repository metadata from VM to host
         shell: bash
