@@ -1,0 +1,23 @@
+name: os-ping_exporter
+origin: os/ping_exporter
+version: "0.0.0"
+comment: "Ping Exporter OPNsense Plugin"
+desc: "Prometheus ping exporter plugin for OPNsense"
+arch: freebsd:*
+prefix: /usr/local
+maintainer: "you@example.com"
+www: ""
+files: {
+  /usr/local/bin/ping_exporter: "-"
+  /usr/local/etc/inc/plugins.inc.d/ping_exporter.inc: "-"
+  /usr/local/opnsense/mvc/app/controllers/OPNsense/PingExporter/IndexController.php: "-"
+  /usr/local/opnsense/mvc/app/controllers/OPNsense/PingExporter/Api/ServiceController.php: "-"
+  /usr/local/opnsense/mvc/app/controllers/OPNsense/PingExporter/forms/general.xml: "-"
+  /usr/local/opnsense/mvc/app/models/OPNsense/PingExporter/PingExporter.php: "-"
+  /usr/local/opnsense/mvc/app/models/OPNsense/PingExporter/PingExporter.xml: "-"
+  /usr/local/opnsense/mvc/app/models/OPNsense/PingExporter/ACL/ACL.xml: "-"
+  /usr/local/opnsense/mvc/app/models/OPNsense/PingExporter/Menu/Menu.xml: "-"
+  /usr/local/opnsense/mvc/app/views/OPNsense/PingExporter/index.volt: "-"
+  /usr/local/opnsense/scripts/OPNsense/PingExporter/reconfigure.php: "-"
+  /usr/local/opnsense/service/conf/actions.d/actions_ping_exporter.conf: "-"
+}

@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<model>
+    <mount>//OPNsense/PingExporter</mount>
+    <description>Ping Exporter</description>
+    <items>
+        <general>
+            <enabled type="BooleanField">
+                <Default>0</Default>
+                <Required>Y</Required>
+            </enabled>
+            <config type="TextField">
+                <Default></Default>
+                <Required>N</Required>
+                <mask>/^[\s\S]*$/u</mask>
+            </config>
+        </general>
+    </items>
+</model>

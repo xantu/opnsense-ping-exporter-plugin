@@ -1,0 +1,111 @@
+name: Package OPNsense ping_exporter plugin
+
+permissions:
+  contents: write
+  pages: write
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Upstream ping_exporter version tag, e.g. v1.2.1'
+        required: true
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    env:
+      PING_EXPORTER_REPO: czerwonk/ping_exporter
+      FREEBSD_RELEASE: '14.3'
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Prepare dist directory
+        run: |
+          mkdir -p dist
+          touch dist/.gitkeep
+
+      - name: Determine packaging version
+        id: version
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            VERSION="${GITHUB_REF#refs/tags/}"
+          else
+            VERSION="${{ github.event.inputs.version }}"
+          fi
+          if [ -z "$VERSION" ]; then
+            echo "No version provided"
+            exit 1
+          fi
+          SHORT_VERSION="${VERSION#v}"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "short_version=$SHORT_VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Start FreeBSD VM
+        id: freebsd
+        uses: vmactions/freebsd-vm@v1
+        with:
+          release: ${{ env.FREEBSD_RELEASE }}
+          usesh: true
+
+      - name: Query FreeBSD version
+        id: freebsd_version
+        shell: freebsd {0}
+        run: |
+          set -e
+          freebsd_version=$(freebsd-version)
+          echo "freebsd_version=$freebsd_version" >> "$GITHUB_OUTPUT"
+
+      - name: Package plugin inside FreeBSD VM
+        shell: freebsd {0}
+        run: |
+          set -e
+          echo "GITHUB_WORKSPACE=$GITHUB_WORKSPACE"
+          cd "$GITHUB_WORKSPACE"
+          pwd
+          ls -la
+          chmod +x ./build_freebsd_pkg.sh
+          FREEBSD_VERSION="$(freebsd-version | cut -d- -f1)" ./build_freebsd_pkg.sh "${{ steps.version.outputs.version }}"
+
+      - name: Pull built package and repository metadata from VM to host
+        shell: bash
+        run: |
+          set -e
+          mkdir -p dist
+          scp -o StrictHostKeyChecking=no -r freebsd:"$GITHUB_WORKSPACE/dist/." dist/
+          ls -la dist
+          pkg_path=$(find dist -maxdepth 1 -name "os-ping_exporter-${{ steps.version.outputs.short_version }}-freebsd-*.pkg" | head -n1)
+          if [ -z "$pkg_path" ]; then
+            echo "No package found in dist/"
+            exit 1
+          fi
+
+      - name: Publish GitHub Pages package repository
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: ./dist
+          user_name: github-actions
+          user_email: github-actions@github.com
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: ${{ steps.version.outputs.version }}
+          name: ${{ steps.version.outputs.version }}
+          body: "OPNsense ping_exporter plugin package for ${{ steps.version.outputs.version }}"
+          files: dist/*.pkg
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: os-ping_exporter-plugin-package
+          path: dist/*.pkg
