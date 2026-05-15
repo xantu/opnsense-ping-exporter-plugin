@@ -17,7 +17,13 @@ else
     exit 1
 fi
 
-UPSTREAM_SHORT_VERSION="${UPSTREAM_VERSION#v}"
+# Normalize upstream version to a GitHub release tag name.
+if echo "$UPSTREAM_VERSION" | grep -qE '^v[0-9]'; then
+    UPSTREAM_TAG="$UPSTREAM_VERSION"
+else
+    UPSTREAM_TAG="v$UPSTREAM_VERSION"
+fi
+UPSTREAM_SHORT_VERSION="${UPSTREAM_TAG#v}"
 SHORT_VERSION="${PACKAGE_VERSION#v}"
 REPO="czerwonk/ping_exporter"
 BINARY_DIR="$REPO_ROOT/src/usr/local/bin"
@@ -46,7 +52,7 @@ fi
 
 mkdir -p "$BINARY_DIR"
 
-DOWNLOAD_URL="https://github.com/$REPO/releases/download/$UPSTREAM_VERSION/ping_exporter_${UPSTREAM_SHORT_VERSION}_freebsd_amd64.tar.gz"
+DOWNLOAD_URL="https://github.com/$REPO/releases/download/$UPSTREAM_TAG/ping_exporter_${UPSTREAM_SHORT_VERSION}_freebsd_amd64.tar.gz"
 
 fetch_binary() {
     echo "Downloading upstream FreeBSD binary from $DOWNLOAD_URL"
@@ -71,7 +77,7 @@ fetch_binary() {
 build_from_source() {
     echo "Downloading source and building ping_exporter from source"
     pkg install -y git go
-    git clone --depth 1 --branch "$UPSTREAM_VERSION" "https://github.com/$REPO.git" "$TMPDIR/src"
+    git clone --depth 1 --branch "$UPSTREAM_TAG" "https://github.com/$REPO.git" "$TMPDIR/src"
     cd "$TMPDIR/src"
     env GOOS=freebsd GOARCH=amd64 go build -o "$BINARY_PATH"
     chmod +x "$BINARY_PATH"
