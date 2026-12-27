@@ -1,6 +1,7 @@
 #!/bin/sh
 set -e
 mkdir -p /usr/local/etc/ping_exporter
+rm -f /var/lib/php/tmp/opnsense_menu_cache.xml
 if [ -f /var/run/configd.pid ]; then
     /usr/sbin/service configd restart
     result="$(configctl ping_exporter reconfigure)"

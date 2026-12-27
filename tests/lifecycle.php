@@ -76,6 +76,15 @@ try {
     check($status === 0 && $stdout === 'done' && file_exists("$dir/running"), 'Enabled service did not start');
     check(file_get_contents("$dir/config/config.yml") === "targets:\n  - 127.0.0.1\n", 'Configuration was not written');
 
+    foreach (['', " \n\t"] as $config) {
+        foreach (['start', 'reconfigure'] as $action) {
+            [$status, $stdout, $stderr] = runAction($dir, $action, '1', $config);
+            check($status !== 0 && str_contains($stderr, 'non-empty YAML'), 'Empty config was not rejected');
+            check(file_exists("$dir/running"), 'Empty config stopped the running service');
+            check(file_get_contents("$dir/config/config.yml") === "targets:\n  - 127.0.0.1\n", 'Empty config overwrote the active configuration');
+        }
+    }
+
     [$status] = runAction($dir, 'reconfigure', '0');
     check($status === 0 && !file_exists("$dir/running"), 'Disabling did not stop the service');
 

@@ -111,7 +111,8 @@ if [ ! -d "$DIST_DIR" ]; then
 fi
 
 chmod 755 "$SRC_DIR/usr/local/etc/rc.d/ping_exporter" \
-    "$SRC_DIR/usr/local/opnsense/scripts/OPNsense/PingExporter/reconfigure.php"
+    "$SRC_DIR/usr/local/opnsense/scripts/OPNsense/PingExporter/reconfigure.php" \
+    "$SRC_DIR/usr/local/opnsense/scripts/OPNsense/PingExporter/logs.php"
 
 ABI="$(pkg config ABI)"
 awk -v version="$SHORT_VERSION" -v abi="$ABI" '

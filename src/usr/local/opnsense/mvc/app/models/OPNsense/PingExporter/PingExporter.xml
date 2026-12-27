@@ -10,8 +10,9 @@
             </enabled>
             <config type="TextField">
                 <Default></Default>
-                <Required>N</Required>
-                <mask>/^[\s\S]*$/u</mask>
+                <Required>Y</Required>
+                <mask>/^[\s\S]*\S[\s\S]*$/u</mask>
+                <ValidationMessage>Please enter a non-empty YAML configuration.</ValidationMessage>
             </config>
         </general>
     </items>

@@ -17,6 +17,14 @@ if ($mode === 'start' && (string)$model->general->enabled !== '1') {
     fwrite(STDERR, "Enable Ping Exporter before starting it\n");
     exit(1);
 }
+if (
+    $model !== null &&
+    (string)$model->general->enabled === '1' &&
+    trim((string)$model->general->config) === ''
+) {
+    fwrite(STDERR, "Please enter a non-empty YAML configuration before starting Ping Exporter\n");
+    exit(1);
+}
 
 $output = [];
 exec("$service onestatus >/dev/null 2>&1", $output, $status);

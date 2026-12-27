@@ -9,12 +9,16 @@ class ServiceController extends ApiMutableModelControllerBase
     protected static $internalModelClass = '\OPNsense\PingExporter\PingExporter';
     protected static $internalModelName  = 'ping_exporter';
 
+    protected function validate($node = null, $prefix = null, $validateFullModel = false)
+    {
+        return parent::validate($node, $prefix, true);
+    }
+
     public function startAction()
     {
         if (!$this->request->isPost()) {
             return ['result' => 'failed'];
         }
-        $this->sessionClose();
         return ['result' => trim((new Backend())->configdRun('ping_exporter start'))];
     }
 
@@ -23,7 +27,6 @@ class ServiceController extends ApiMutableModelControllerBase
         if (!$this->request->isPost()) {
             return ['result' => 'failed'];
         }
-        $this->sessionClose();
         return ['result' => trim((new Backend())->configdRun('ping_exporter stop'))];
     }
 
@@ -32,14 +35,26 @@ class ServiceController extends ApiMutableModelControllerBase
         if (!$this->request->isPost()) {
             return ['result' => 'failed'];
         }
-        $this->sessionClose();
         return ['result' => trim((new Backend())->configdRun('ping_exporter reconfigure'))];
+    }
+
+    public function restartAction()
+    {
+        return $this->reconfigureAction();
     }
 
     public function statusAction()
     {
-        $this->sessionClose();
         $result = trim((new Backend())->configdRun('ping_exporter status'));
-        return ['result' => in_array($result, ['running', 'stopped'], true) ? $result : 'failed'];
+        $status = in_array($result, ['running', 'stopped'], true) ? $result : 'failed';
+        return [
+            'result' => $status,
+            'status' => $status,
+            'widget' => [
+                'caption_restart' => gettext('Restart'),
+                'caption_start' => gettext('Start'),
+                'caption_stop' => gettext('Stop'),
+            ],
+        ];
     }
 }

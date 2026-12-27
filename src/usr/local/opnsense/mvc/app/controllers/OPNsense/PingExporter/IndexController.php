@@ -10,4 +10,9 @@ class IndexController extends BaseIndexController
         $this->view->pick('OPNsense/PingExporter/index');
         $this->view->generalForm = $this->getForm('general');
     }
+
+    public function logsAction()
+    {
+        $this->view->pick('OPNsense/PingExporter/logs');
+    }
 }

@@ -55,17 +55,19 @@ This allows administrators to grant the `Ping Exporter` UI and API access to spe
 ## Menu registration
 
 The plugin also includes a native OPNsense menu definition at `src/usr/local/opnsense/mvc/app/models/OPNsense/PingExporter/Menu/Menu.xml`.
-This registers the service page under Services and is the preferred OPNsense menu format.
+This registers **Services > Ping Exporter > Settings** and **Logs**, using the native OPNsense menu format.
 
 ## Notes
 
 - The plugin packages `ping_exporter` into `/usr/local/bin/ping_exporter`.
 - If upstream FreeBSD binaries are unavailable for a version, the script will fall back to building from source within the FreeBSD VM.
 - The packaged plugin installs OPNsense UI pages, config model, service actions, and the `reconfigure` helper.
-- Under **Services > Ping Exporter**, enter a valid upstream YAML configuration, enable the service, and save. When enabled it starts at boot; disabling and saving stops it.
+- Under **Services > Ping Exporter > Settings**, enter a valid, non-empty upstream YAML configuration, enable the service, and save. Empty or whitespace-only configuration is rejected. When enabled it starts at boot; disabling and saving stops it.
+- The settings page uses OPNsense's top-right service status/start/stop/restart controls. The YAML editor is wider and can be resized horizontally and vertically.
+- **Services > Ping Exporter > Logs** shows the latest 200 lines of exporter output, with a Refresh button. Missing or empty log files are identified explicitly; the page is read-only.
 - The service appears in the OPNsense service list. Start requires the saved enable setting; stop is temporary until the next start, save, or reboot. Exporter output is written to `/var/log/ping_exporter.log`.
 
-Run the mocked lifecycle checks with `php tests/lifecycle.php`. A FreeBSD/OPNsense installation is still needed to verify package installation and boot integration.
+Run the mocked checks with `php tests/lifecycle.php`, `php tests/service-api.php`, and `php tests/logs.php`. A FreeBSD/OPNsense installation is still needed to verify package installation and boot integration.
 
 ## Installing from GitHub releases
 
