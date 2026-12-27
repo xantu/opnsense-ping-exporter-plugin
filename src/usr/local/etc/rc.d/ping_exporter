@@ -15,6 +15,6 @@ load_rc_config "$name"
 command="/usr/sbin/daemon"
 procname="/usr/local/bin/ping_exporter"
 pidfile="/var/run/ping_exporter.pid"
-command_args="-f -p ${pidfile} -o /var/log/ping_exporter.log ${procname} --config.path=/usr/local/etc/ping_exporter/config.yml"
+command_args="-f -p ${pidfile} -o /var/log/ping_exporter.log -S -s notice -T ping_exporter ${procname} --config.path=/usr/local/etc/ping_exporter/config.yml"
 
 run_rc_command "$1"

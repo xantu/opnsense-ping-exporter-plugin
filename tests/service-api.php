@@ -32,11 +32,9 @@ namespace OPNsense\PingExporter\Api {
 
 namespace {
     require __DIR__ . '/../src/usr/local/opnsense/mvc/app/controllers/OPNsense/PingExporter/Api/ServiceController.php';
-    require __DIR__ . '/../src/usr/local/opnsense/mvc/app/controllers/OPNsense/PingExporter/Api/LogsController.php';
 
     use OPNsense\Core\Backend;
     use OPNsense\PingExporter\Api\ServiceController;
-    use OPNsense\PingExporter\Api\LogsController;
 
     $controller = new ServiceController();
     $controller->request = new class {
@@ -44,10 +42,6 @@ namespace {
         public function isPost()
         {
             return $this->post;
-        }
-        public function isGet()
-        {
-            return !$this->post;
         }
     };
 
@@ -76,23 +70,6 @@ namespace {
         if ($controller->{$action . 'Action'}() !== ['result' => 'failed'] || Backend::$events !== $events) {
             throw new RuntimeException("API $action accepted a non-POST request");
         }
-    }
-    $logs = new LogsController();
-    $logs->request = $controller->request;
-    Backend::$response = json_encode(['result' => 'ok', 'content' => '<script>not markup</script>']);
-    if ($logs->getAction() !== ['result' => 'ok', 'content' => '<script>not markup</script>']) {
-        throw new RuntimeException('API logs response was not preserved');
-    }
-    foreach (['', 'Execute error', '{"result":"ok","content":42}'] as $response) {
-        Backend::$response = $response;
-        if ($logs->getAction()['result'] !== 'failed') {
-            throw new RuntimeException('API logs did not report an invalid backend response');
-        }
-    }
-    $logs->request->post = true;
-    $events = Backend::$events;
-    if ($logs->getAction()['result'] !== 'failed' || Backend::$events !== $events) {
-        throw new RuntimeException('API logs accepted a non-GET request');
     }
     echo "Service API tests passed\n";
 }

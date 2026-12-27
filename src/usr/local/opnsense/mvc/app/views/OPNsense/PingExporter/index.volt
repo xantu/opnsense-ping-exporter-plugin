@@ -30,7 +30,7 @@ $(document).ready(function () {
             $('#service_status_container').text("{{ lang._('Status unavailable') }}");
         } else if (/^\/api\/pingexporter\/service\/(start|stop|restart)$/.test(settings.url) &&
                    (!data || data.result !== 'done')) {
-            showError("{{ lang._('Unable to control Ping Exporter. Check the Logs page and system logs.') }}");
+            showError("{{ lang._('Unable to control Ping Exporter. Check the Log File page and system logs.') }}");
         }
     });
 
@@ -43,12 +43,7 @@ $(document).ready(function () {
                 showError("{{ lang._('Unable to save Ping Exporter settings.') }}");
                 return;
             }
-            ajaxCall('/api/pingexporter/service/reconfigure', {}, function (data) {
-                if (data.result !== 'done') {
-                    showError("{{ lang._('Unable to apply Ping Exporter settings. Check the Logs page and system logs.') }}");
-                }
-                updateServiceControlUI('pingexporter');
-            });
+            updateServiceControlUI('pingexporter');
         }, false, function (data) {
             if (!data.validations) {
                 showError("{{ lang._('Unable to save Ping Exporter settings.') }}");
@@ -62,6 +57,6 @@ $(document).ready(function () {
     {{ partial('layout_partials/base_form', ['fields': generalForm, 'id': 'frm_GeneralSettings', 'msgzone_width': 2]) }}
     <div class="col-md-12">
         <hr />
-        <button class="btn btn-primary" id="btn_save" type="button">{{ lang._('Save & Reconfigure') }}</button>
+        <button class="btn btn-primary" id="btn_save" type="button">{{ lang._('Save') }}</button>
     </div>
 </div>

@@ -13,6 +13,10 @@ class IndexController extends BaseIndexController
 
     public function logsAction()
     {
-        $this->view->pick('OPNsense/PingExporter/logs');
+        $this->view->pick('OPNsense/Diagnostics/log');
+        $this->view->module = 'core';
+        $this->view->scope = 'pingexporter';
+        $this->view->service = '';
+        $this->view->default_log_severity = 'Notice';
     }
 }

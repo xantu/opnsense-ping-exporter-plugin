@@ -1,8 +1,8 @@
 <menu>
     <Services>
         <PingExporter VisibleName="Ping Exporter" cssClass="fa fa-heartbeat" order="790">
-            <Settings url="/ui/pingexporter/index/index"/>
-            <Logs url="/ui/pingexporter/index/logs"/>
+            <Settings order="10" url="/ui/pingexporter/index/index"/>
+            <Logs VisibleName="Log File" order="20" url="/ui/pingexporter/index/logs"/>
         </PingExporter>
     </Services>
 </menu>

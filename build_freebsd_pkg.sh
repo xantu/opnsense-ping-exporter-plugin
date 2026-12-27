@@ -111,8 +111,7 @@ if [ ! -d "$DIST_DIR" ]; then
 fi
 
 chmod 755 "$SRC_DIR/usr/local/etc/rc.d/ping_exporter" \
-    "$SRC_DIR/usr/local/opnsense/scripts/OPNsense/PingExporter/reconfigure.php" \
-    "$SRC_DIR/usr/local/opnsense/scripts/OPNsense/PingExporter/logs.php"
+    "$SRC_DIR/usr/local/opnsense/scripts/OPNsense/PingExporter/reconfigure.php"
 
 ABI="$(pkg config ABI)"
 awk -v version="$SHORT_VERSION" -v abi="$ABI" '
@@ -126,7 +125,9 @@ awk -v version="$SHORT_VERSION" -v abi="$ABI" '
     cat "$REPO_ROOT/+POST_INSTALL"
     printf 'POSTINSTALL\n  "pre-deinstall": <<PREDEINSTALL\n'
     cat "$REPO_ROOT/+PRE_DEINSTALL"
-    printf 'PREDEINSTALL\n}\n'
+    printf 'PREDEINSTALL\n  "post-deinstall": <<POSTDEINSTALL\n'
+    cat "$REPO_ROOT/+POST_DEINSTALL"
+    printf 'POSTDEINSTALL\n}\n'
 } >> "$TMPDIR/MANIFEST"
 
 pkg create -M "$TMPDIR/MANIFEST" -r "$SRC_DIR" -o "$DIST_DIR"

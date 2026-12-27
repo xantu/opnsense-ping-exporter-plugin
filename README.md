@@ -9,6 +9,7 @@ The package targets OPNsense 26.7 on FreeBSD 15.1 amd64 and PHP 8.5.
 - `+MANIFEST` — OPNsense package manifest
 - `+POST_INSTALL` — post-install hook to prepare plugin directories and reload configd
 - `+PRE_DEINSTALL` — pre-deinstall hook to stop the service
+- `+POST_DEINSTALL` — post-deinstall hook to reload system logging
 - `src/` — plugin files that map into OPNsense `/usr/local/`
 - `.github/workflows/release.yml` — GitHub Action for packaging
 - `build_freebsd_pkg.sh` — FreeBSD packaging script
@@ -55,19 +56,20 @@ This allows administrators to grant the `Ping Exporter` UI and API access to spe
 ## Menu registration
 
 The plugin also includes a native OPNsense menu definition at `src/usr/local/opnsense/mvc/app/models/OPNsense/PingExporter/Menu/Menu.xml`.
-This registers **Services > Ping Exporter > Settings** and **Logs**, using the native OPNsense menu format.
+This registers **Services > Ping Exporter > Settings** and **Log File**, in that order, using the native OPNsense menu format.
 
 ## Notes
 
 - The plugin packages `ping_exporter` into `/usr/local/bin/ping_exporter`.
 - If upstream FreeBSD binaries are unavailable for a version, the script will fall back to building from source within the FreeBSD VM.
 - The packaged plugin installs OPNsense UI pages, config model, service actions, and the `reconfigure` helper.
-- Under **Services > Ping Exporter > Settings**, enter a valid, non-empty upstream YAML configuration, enable the service, and save. Empty or whitespace-only configuration is rejected. When enabled it starts at boot; disabling and saving stops it.
+- Under **Services > Ping Exporter > Settings**, enter a valid, non-empty upstream YAML configuration, enable the service, and save. Empty or whitespace-only configuration is rejected. Save only stores settings; it does not start, stop, or restart the service. Use the top-right Start or Restart control to apply the saved configuration. When enabled it starts at boot.
 - The settings page uses OPNsense's top-right service status/start/stop/restart controls. The YAML editor is wider and can be resized horizontally and vertically.
-- **Services > Ping Exporter > Logs** shows the latest 200 lines of exporter output, with a Refresh button. Missing or empty log files are identified explicitly; the page is read-only.
-- The service appears in the OPNsense service list. Start requires the saved enable setting; stop is temporary until the next start, save, or reboot. Exporter output is written to `/var/log/ping_exporter.log`.
+- **Services > Ping Exporter > Log File** uses the OPNsense log viewer, including search, filtering, live view, export and clearing. Local logging must be enabled in OPNsense. New messages are stored under `/var/log/pingexporter/`; existing messages in `/var/log/ping_exporter.log` are preserved but not imported.
+- FreeBSD `daemon` forwards exporter output to syslog at Notice severity, so the viewer defaults to Notice. The exporter's original log level remains in the message text; the severity filter cannot distinguish individual exporter log levels.
+- The service appears in the OPNsense service list. Start requires the saved enable setting; stop is temporary until the next start or reboot when enabled. To disable it permanently, uncheck Enable and save, then stop the running service. Exporter output is written to `/var/log/ping_exporter.log`.
 
-Run the mocked checks with `php tests/lifecycle.php`, `php tests/service-api.php`, and `php tests/logs.php`. A FreeBSD/OPNsense installation is still needed to verify package installation and boot integration.
+Run the mocked checks with `php tests/lifecycle.php`, `php tests/service-api.php`, and `php tests/log-view.php`. A FreeBSD/OPNsense installation is still needed to verify package installation, native syslog integration, and boot integration.
 
 ## Installing from GitHub releases
 

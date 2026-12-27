@@ -5,6 +5,8 @@
         <patterns>
             <pattern>ui/pingexporter/*</pattern>
             <pattern>api/pingexporter/*</pattern>
+            <pattern>ui/diagnostics/log/core/pingexporter/*</pattern>
+            <pattern>api/diagnostics/log/core/pingexporter/*</pattern>
         </patterns>
     </page-user-ping_exporter>
 </acl>

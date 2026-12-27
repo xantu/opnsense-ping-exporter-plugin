@@ -4,6 +4,11 @@ mkdir -p /usr/local/etc/ping_exporter
 rm -f /var/lib/php/tmp/opnsense_menu_cache.xml
 if [ -f /var/run/configd.pid ]; then
     /usr/sbin/service configd restart
+    result="$(configctl syslog reload)"
+    if [ "$result" != "OK" ]; then
+        echo "Failed to reload system logging: $result" >&2
+        exit 1
+    fi
     result="$(configctl ping_exporter reconfigure)"
     if [ "$result" != "done" ]; then
         echo "Failed to apply Ping Exporter configuration: $result" >&2
