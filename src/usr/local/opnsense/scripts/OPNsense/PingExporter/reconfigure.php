@@ -6,16 +6,52 @@ require_once('util.inc');
 
 use OPNsense\PingExporter\PingExporter;
 
-$model = new PingExporter();
-$configYaml = (string)$model->general->config;
-
-$dir = '/usr/local/etc/ping_exporter';
-if (!is_dir($dir)) {
-    mkdir($dir, 0755, true);
+$service = '/usr/local/etc/rc.d/ping_exporter';
+$mode = $argv[1] ?? 'reconfigure';
+if (!in_array($mode, ['start', 'stop', 'reconfigure'], true)) {
+    fwrite(STDERR, "Unknown service action\n");
+    exit(1);
 }
-file_put_contents($dir . '/config.yml', $configYaml);
+$model = $mode === 'stop' ? null : new PingExporter();
+if ($mode === 'start' && (string)$model->general->enabled !== '1') {
+    fwrite(STDERR, "Enable Ping Exporter before starting it\n");
+    exit(1);
+}
 
-$cmd = '/bin/pkill -TERM ping_exporter 2>/dev/null; sleep 1; /usr/local/bin/ping_exporter --config.path=' . escapeshellarg($dir . '/config.yml') . ' &';
-exec($cmd);
+$output = [];
+exec("$service onestatus >/dev/null 2>&1", $output, $status);
+if ($status === 0) {
+    exec("$service onestop 2>&1", $output, $status);
+    if ($status !== 0) {
+        fwrite(STDERR, "Unable to stop Ping Exporter: " . implode("\n", $output) . "\n");
+        exit(1);
+    }
+}
+
+if ($mode !== 'stop') {
+    if ((string)$model->general->enabled === '1') {
+        $dir = '/usr/local/etc/ping_exporter';
+        if (!is_dir($dir) && !mkdir($dir, 0755, true) && !is_dir($dir)) {
+            fwrite(STDERR, "Unable to create $dir\n");
+            exit(1);
+        }
+        if (file_put_contents($dir . '/config.yml', (string)$model->general->config, LOCK_EX) === false) {
+            fwrite(STDERR, "Unable to write Ping Exporter configuration\n");
+            exit(1);
+        }
+        $output = [];
+        exec("$service onestart 2>&1", $output, $status);
+        if ($status !== 0) {
+            fwrite(STDERR, "Unable to start Ping Exporter: " . implode("\n", $output) . "\n");
+            exit(1);
+        }
+        sleep(1);
+        exec("$service onestatus >/dev/null 2>&1", $output, $status);
+        if ($status !== 0) {
+            fwrite(STDERR, "Ping Exporter exited during startup; see /var/log/ping_exporter.log\n");
+            exit(1);
+        }
+    }
+}
 
 echo "done\n";

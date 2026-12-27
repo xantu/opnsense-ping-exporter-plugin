@@ -1,7 +1,11 @@
 #!/bin/sh
 set -e
 mkdir -p /usr/local/etc/ping_exporter
-chmod +x /usr/local/opnsense/scripts/OPNsense/PingExporter/reconfigure.php
 if [ -f /var/run/configd.pid ]; then
-    kill -HUP "$(cat /var/run/configd.pid)"
+    /usr/sbin/service configd restart
+    result="$(configctl ping_exporter reconfigure)"
+    if [ "$result" != "done" ]; then
+        echo "Failed to apply Ping Exporter configuration: $result" >&2
+        exit 1
+    fi
 fi

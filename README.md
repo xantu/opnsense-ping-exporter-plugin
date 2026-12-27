@@ -1,6 +1,8 @@
 # OPNsense ping_exporter Plugin
 
-This repository packages the `ping_exporter` binary as an OPNsense plugin and exposes a web UI to edit `/usr/local/etc/ping_exporter/config.yml`.
+This repository packages the `ping_exporter` binary as an OPNsense plugin. The settings page stores the YAML in the OPNsense configuration and writes it to `/usr/local/etc/ping_exporter/config.yml` when the service is enabled.
+
+The package targets OPNsense 26.7 on FreeBSD 15.1 amd64 and PHP 8.5.
 
 ## Structure
 
@@ -13,7 +15,7 @@ This repository packages the `ping_exporter` binary as an OPNsense plugin and ex
 
 ## Packaging workflow
 
-The GitHub Action uses `vmactions/freebsd-vm@v1` with `release: "14.3"` to run the packaging step inside a FreeBSD VM.
+The GitHub Action uses `vmactions/freebsd-vm@v1` with `release: "15.1"` to run the packaging step inside a FreeBSD VM.
 
 It expects a release version tag such as `v1.2.1`.
 
@@ -31,7 +33,7 @@ When the workflow runs successfully, the built `.pkg` artifact is attached to th
 
 ## Manual build on FreeBSD
 
-Run the following on a FreeBSD host or VM:
+Run the following on a FreeBSD 15.1 amd64 host or VM:
 
 ```sh
 sh ./build_freebsd_pkg.sh v1.2.1
@@ -41,9 +43,9 @@ This script will:
 
 - download the upstream `ping_exporter` FreeBSD binary
 - fall back to building it from source if the binary is unavailable
-- update `+MANIFEST` with the requested version
-- run `pkg create -M +MANIFEST -r src -o dist/`
-- copy the generated package to include the FreeBSD version in the filename when available
+- create a temporary manifest with the requested version, FreeBSD ABI, and install/deinstall hooks
+- run `pkg create` and `pkg repo` to build the package and repository metadata
+- include the FreeBSD version in the package filename when available
 
 ## Access control
 
@@ -60,6 +62,10 @@ This registers the service page under Services and is the preferred OPNsense men
 - The plugin packages `ping_exporter` into `/usr/local/bin/ping_exporter`.
 - If upstream FreeBSD binaries are unavailable for a version, the script will fall back to building from source within the FreeBSD VM.
 - The packaged plugin installs OPNsense UI pages, config model, service actions, and the `reconfigure` helper.
+- Under **Services > Ping Exporter**, enter a valid upstream YAML configuration, enable the service, and save. When enabled it starts at boot; disabling and saving stops it.
+- The service appears in the OPNsense service list. Start requires the saved enable setting; stop is temporary until the next start, save, or reboot. Exporter output is written to `/var/log/ping_exporter.log`.
+
+Run the mocked lifecycle checks with `php tests/lifecycle.php`. A FreeBSD/OPNsense installation is still needed to verify package installation and boot integration.
 
 ## Installing from GitHub releases
 
@@ -67,8 +73,9 @@ Once a GitHub release is created, download the generated `.pkg` file from the re
 
 ```sh
 pkg add <package-file>.pkg
-configctl ping_exporter reconfigure
 ```
+
+Before upgrading from an older version of this plugin, stop its unmanaged exporter process with `pkill -TERM -x ping_exporter`. The new package uses a PID file and will not adopt the old process. After installation, check the settings and save them; reboot to verify automatic startup.
 
 For a fully hosted workflow, keep the package artifacts on GitHub releases and point your OPNsense installation to this repository manually or use the downloaded `.pkg` file.
 

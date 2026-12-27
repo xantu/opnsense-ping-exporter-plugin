@@ -3,30 +3,44 @@ $(document).ready(function () {
     var $status = $('#svc_status');
 
     function updateStatus() {
-        ajaxGet('/api/OPNsense/PingExporter/Service/status', {}, function (data) {
-            $status.text(data.result === 'running' ? '🟢 Running' : '🔴 Stopped');
+        ajaxGet('/api/pingexporter/service/status', {}, function (data) {
+            $status.text(data.result === 'running' ? '🟢 Running' :
+                (data.result === 'stopped' ? '🔴 Stopped' : 'Status unavailable'));
         });
     }
 
     function loadData() {
-        mapDataToFormUI({'frm_GeneralSettings': '/api/OPNsense/PingExporter/Service/get'}).done(function () {
+        mapDataToFormUI({'frm_GeneralSettings': '/api/pingexporter/service/get'}).done(function () {
             updateStatus();
         });
     }
 
     $('#btn_start').click(function () {
-        ajaxCall('/api/OPNsense/PingExporter/Service/start', {}, function () { updateStatus(); });
+        ajaxCall('/api/pingexporter/service/start', {}, function (data) {
+            if (data.result !== 'done') { alert('Unable to start Ping Exporter. Check the system logs.'); }
+            updateStatus();
+        });
     });
 
     $('#btn_stop').click(function () {
-        ajaxCall('/api/OPNsense/PingExporter/Service/stop', {}, function () { updateStatus(); });
+        ajaxCall('/api/pingexporter/service/stop', {}, function (data) {
+            if (data.result !== 'done') { alert('Unable to stop Ping Exporter. Check the system logs.'); }
+            updateStatus();
+        });
     });
 
     $('#btn_save').click(function () {
-        saveFormToEndpoint('/api/OPNsense/PingExporter/Service/set', 'frm_GeneralSettings', function () {
-            ajaxCall('/api/OPNsense/PingExporter/Service/reconfigure', {}, function () {
+        saveFormToEndpoint('/api/pingexporter/service/set', 'frm_GeneralSettings', function (data) {
+            if (data.result !== 'saved') {
+                alert('Unable to save Ping Exporter settings.');
+                return;
+            }
+            ajaxCall('/api/pingexporter/service/reconfigure', {}, function (data) {
+                if (data.result !== 'done') { alert('Unable to apply Ping Exporter settings. Check the system logs.'); }
                 updateStatus();
             });
+        }, false, function (data) {
+            if (!data.validations) { alert('Unable to save Ping Exporter settings.'); }
         });
     });
 

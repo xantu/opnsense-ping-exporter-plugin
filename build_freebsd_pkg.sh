@@ -52,6 +52,11 @@ fi
 
 mkdir -p "$BINARY_DIR"
 
+if [ "$(uname -s)" != "FreeBSD" ] || [ "$(uname -m)" != "amd64" ]; then
+    echo "This package must be built on FreeBSD amd64." >&2
+    exit 1
+fi
+
 DOWNLOAD_URL="https://github.com/$REPO/releases/download/$UPSTREAM_TAG/ping_exporter_${UPSTREAM_SHORT_VERSION}_freebsd_amd64.tar.gz"
 
 fetch_binary() {
@@ -105,10 +110,25 @@ if [ ! -d "$DIST_DIR" ]; then
     mkdir -p "$DIST_DIR"
 fi
 
-awk -v version="$SHORT_VERSION" 'BEGIN { updated=0 } /^version:/ { print "version: \"" version "\""; updated=1; next } { print } END { if (!updated) exit 1 }' "$MANIFEST_PATH" > "$TMPDIR/MANIFEST"
-cat "$TMPDIR/MANIFEST" > "$MANIFEST_PATH"
+chmod 755 "$SRC_DIR/usr/local/etc/rc.d/ping_exporter" \
+    "$SRC_DIR/usr/local/opnsense/scripts/OPNsense/PingExporter/reconfigure.php"
 
-pkg create -M "$MANIFEST_PATH" -r "$SRC_DIR" -o "$DIST_DIR"
+ABI="$(pkg config ABI)"
+awk -v version="$SHORT_VERSION" -v abi="$ABI" '
+    /^version:/ { print "version: \"" version "\""; updated=1; next }
+    /^arch:/ { print "arch: \"" abi "\""; next }
+    { print }
+    END { if (!updated) exit 1 }
+' "$MANIFEST_PATH" > "$TMPDIR/MANIFEST"
+{
+    printf '\nscripts: {\n  "post-install": <<POSTINSTALL\n'
+    cat "$REPO_ROOT/+POST_INSTALL"
+    printf 'POSTINSTALL\n  "pre-deinstall": <<PREDEINSTALL\n'
+    cat "$REPO_ROOT/+PRE_DEINSTALL"
+    printf 'PREDEINSTALL\n}\n'
+} >> "$TMPDIR/MANIFEST"
+
+pkg create -M "$TMPDIR/MANIFEST" -r "$SRC_DIR" -o "$DIST_DIR"
 
 if [ ! -f "$PKG_PATH" ]; then
     echo "Expected package not found: $PKG_PATH"

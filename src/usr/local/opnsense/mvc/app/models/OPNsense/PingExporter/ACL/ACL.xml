@@ -3,8 +3,8 @@
         <name>WebCfg - Services: Ping Exporter</name>
         <description>Allow access to the Ping Exporter module and its API.</description>
         <patterns>
-            <pattern>ui/OPNsense/PingExporter/*</pattern>
-            <pattern>api/OPNsense/PingExporter/*</pattern>
+            <pattern>ui/pingexporter/*</pattern>
+            <pattern>api/pingexporter/*</pattern>
         </patterns>
     </page-user-ping_exporter>
 </acl>

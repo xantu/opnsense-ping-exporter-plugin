@@ -11,6 +11,7 @@ licenses: ["MIT"]
 files: {
   /usr/local/bin/ping_exporter: "-"
   /usr/local/etc/inc/plugins.inc.d/ping_exporter.inc: "-"
+  /usr/local/etc/rc.d/ping_exporter: "-"
   /usr/local/opnsense/mvc/app/controllers/OPNsense/PingExporter/IndexController.php: "-"
   /usr/local/share/licenses/os-ping_exporter/LICENSE: "-"
   /usr/local/opnsense/mvc/app/controllers/OPNsense/PingExporter/Api/ServiceController.php: "-"

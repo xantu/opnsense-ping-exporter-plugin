@@ -9,5 +9,19 @@ function ping_exporter_services()
             'restart' => ['ping_exporter reconfigure'],
         ],
         'name' => 'ping_exporter',
+        'pidfile' => '/var/run/ping_exporter.pid',
     ]];
+}
+
+function ping_exporter_configure()
+{
+    return ['bootup' => ['ping_exporter_bootup']];
+}
+
+function ping_exporter_bootup($verbose = false)
+{
+    $result = trim((new \OPNsense\Core\Backend())->configdRun('ping_exporter reconfigure'));
+    if ($result !== 'done') {
+        error_log('Ping Exporter boot configuration failed: ' . $result);
+    }
 }

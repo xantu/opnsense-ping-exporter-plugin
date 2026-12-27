@@ -1,3 +1,5 @@
 #!/bin/sh
 set -e
-configctl ping_exporter stop 2>/dev/null || true
+if /usr/local/etc/rc.d/ping_exporter onestatus >/dev/null 2>&1; then
+    /usr/local/etc/rc.d/ping_exporter onestop
+fi

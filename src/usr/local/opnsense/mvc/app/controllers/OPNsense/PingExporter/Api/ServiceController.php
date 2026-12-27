@@ -11,12 +11,18 @@ class ServiceController extends ApiMutableModelControllerBase
 
     public function startAction()
     {
+        if (!$this->request->isPost()) {
+            return ['result' => 'failed'];
+        }
         $this->sessionClose();
         return ['result' => trim((new Backend())->configdRun('ping_exporter start'))];
     }
 
     public function stopAction()
     {
+        if (!$this->request->isPost()) {
+            return ['result' => 'failed'];
+        }
         $this->sessionClose();
         return ['result' => trim((new Backend())->configdRun('ping_exporter stop'))];
     }
@@ -34,6 +40,6 @@ class ServiceController extends ApiMutableModelControllerBase
     {
         $this->sessionClose();
         $result = trim((new Backend())->configdRun('ping_exporter status'));
-        return ['result' => $result !== '' && $result !== '0' ? 'running' : 'stopped'];
+        return ['result' => in_array($result, ['running', 'stopped'], true) ? $result : 'failed'];
     }
 }

@@ -1,0 +1,20 @@
+#!/bin/sh
+#
+# PROVIDE: ping_exporter
+# REQUIRE: NETWORKING
+# KEYWORD: shutdown
+#
+
+. /etc/rc.subr
+
+name="ping_exporter"
+rcvar="ping_exporter_enable"
+load_rc_config "$name"
+: ${ping_exporter_enable:="NO"}
+
+command="/usr/sbin/daemon"
+procname="/usr/local/bin/ping_exporter"
+pidfile="/var/run/ping_exporter.pid"
+command_args="-f -p ${pidfile} -o /var/log/ping_exporter.log ${procname} --config.path=/usr/local/etc/ping_exporter/config.yml"
+
+run_rc_command "$1"

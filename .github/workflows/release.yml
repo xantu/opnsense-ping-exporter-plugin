@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       PING_EXPORTER_REPO: czerwonk/ping_exporter
-      FREEBSD_RELEASE: '14.3'
+      FREEBSD_RELEASE: '15.1'
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
