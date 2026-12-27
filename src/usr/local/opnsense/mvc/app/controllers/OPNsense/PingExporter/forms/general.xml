@@ -5,6 +5,11 @@
         <type>checkbox</type>
     </field>
     <field>
+        <id>ping_exporter.general.listenaddress</id>
+        <label>Listen Address</label>
+        <type>text</type>
+    </field>
+    <field>
         <id>ping_exporter.general.port</id>
         <label>Listen Port</label>
         <type>text</type>

@@ -15,6 +15,7 @@ class PingExporter {
             'enabled' => getenv('TEST_ENABLED'),
             'config' => getenv('TEST_CONFIG'),
             'port' => getenv('TEST_PORT'),
+            'listenaddress' => getenv('TEST_ADDRESS'),
         ];
     }
 }
@@ -27,6 +28,7 @@ case "$1" in
     onestop) rm -f "$TEST_RUNNING" ;;
     onestart)
         printf '%s' "$2" > "$TEST_PORT_FILE"
+        printf '%s' "$3" > "$TEST_ADDRESS_FILE"
         if [ "$TEST_FAIL_START" = 1 ]; then exit 1; fi
         if [ "$TEST_EXIT_EARLY" != 1 ]; then touch "$TEST_RUNNING"; fi
         ;;
@@ -52,7 +54,9 @@ function runAction($dir, $mode, $enabled, $config = '', $extra = [])
         'TEST_ENABLED' => $enabled,
         'TEST_CONFIG' => $config,
         'TEST_PORT' => '9427',
+        'TEST_ADDRESS' => '0.0.0.0',
         'TEST_PORT_FILE' => "$dir/port",
+        'TEST_ADDRESS_FILE' => "$dir/address",
         'TEST_FAIL_START' => '0',
         'TEST_EXIT_EARLY' => '0',
     ], $extra);
@@ -91,11 +95,16 @@ function runRc($dir, $args)
 }
 
 try {
-    foreach ([['onestart', '1'], ['onestart', '65535'], ['onestart']] as $args) {
+    foreach ([
+        [['onestart'], '0.0.0.0:9427'],
+        [['onestart', '1', '127.0.0.1'], '127.0.0.1:1'],
+        [['onestart', '65535', '::1'], '[::1]:65535'],
+    ] as [$args, $endpoint]) {
         [$status, $stdout] = runRc($dir, $args);
-        $port = $args[1] ?? '9427';
-        check($status === 0 && str_contains($stdout, "--web.listen-address=:$port"), 'RC command omitted the listen port');
+        check($status === 0 && str_contains($stdout, "--web.listen-address='$endpoint'"), 'RC command omitted the listen address or port');
     }
+    [$status] = runRc($dir, ['onestart', '9427', '127.0.0.1;echo bad']);
+    check($status !== 0, 'RC command accepted an unsafe address');
     foreach (['0', '65536', '123;echo bad', '999999'] as $port) {
         [$status] = runRc($dir, ['onestart', $port]);
         check($status !== 0, 'RC command accepted an invalid port');
@@ -111,6 +120,21 @@ try {
     check($status === 0 && $stdout === 'done' && file_exists("$dir/running"), 'Enabled service did not start');
     check(file_get_contents("$dir/config/config.yml") === "targets:\n  - 127.0.0.1\n", 'Configuration was not written');
     check(file_get_contents("$dir/port") === '9427', 'Default listen port was not passed to the service');
+    check(file_get_contents("$dir/address") === '0.0.0.0', 'Default listen address was not passed to the service');
+
+    foreach (['', 'any', 'example.com', '192.0.2.1/24', '127.0.0.1;echo bad'] as $address) {
+        [$status, $stdout, $stderr] = runAction($dir, 'reconfigure', '1', 'targets: []', ['TEST_ADDRESS' => $address]);
+        check($status !== 0 && str_contains($stderr, 'listen address'), 'Invalid listen address was not rejected');
+        check(file_exists("$dir/running"), 'Invalid listen address stopped the running service');
+        check(file_get_contents("$dir/config/config.yml") === "targets:\n  - 127.0.0.1\n", 'Invalid address overwrote the active configuration');
+    }
+
+    foreach (['127.0.0.1', '2001:db8::1'] as $address) {
+        [$status] = runAction($dir, 'reconfigure', '1', 'targets: []', ['TEST_ADDRESS' => $address]);
+        check($status === 0 && file_get_contents("$dir/address") === $address, 'Custom listen address was not applied');
+    }
+    [$status] = runAction($dir, 'reconfigure', '1', "targets:\n  - 127.0.0.1\n");
+    check($status === 0, 'Default listen address was not restored');
 
     foreach (['0', '65536', '', '9427;echo bad', '999999'] as $port) {
         [$status, $stdout, $stderr] = runAction($dir, 'reconfigure', '1', 'targets: []', ['TEST_PORT' => $port]);

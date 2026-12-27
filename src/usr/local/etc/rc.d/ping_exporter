@@ -21,9 +21,17 @@ if [ "${#listen_port}" -gt 5 ] || [ "$listen_port" -lt 1 ] || [ "$listen_port" -
     exit 1
 fi
 
+listen_address="${3:-0.0.0.0}"
+case "$listen_address" in
+    *[!0-9a-fA-F:.]*|'') echo "Invalid Ping Exporter listen address" >&2; exit 1 ;;
+esac
+case "$listen_address" in
+    *:*) listen_address="[${listen_address}]" ;;
+esac
+
 command="/usr/sbin/daemon"
 procname="/usr/local/bin/ping_exporter"
 pidfile="/var/run/ping_exporter.pid"
-command_args="-f -p ${pidfile} -o /var/log/ping_exporter.log -S -s notice -T ping_exporter ${procname} --config.path=/usr/local/etc/ping_exporter/config.yml --web.listen-address=:${listen_port}"
+command_args="-f -p ${pidfile} -o /var/log/ping_exporter.log -S -s notice -T ping_exporter ${procname} --config.path=/usr/local/etc/ping_exporter/config.yml --web.listen-address='${listen_address}:${listen_port}'"
 
 run_rc_command "$1"

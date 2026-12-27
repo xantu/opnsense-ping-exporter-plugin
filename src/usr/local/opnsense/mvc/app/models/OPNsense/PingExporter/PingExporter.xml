@@ -8,6 +8,13 @@
                 <Default>0</Default>
                 <Required>Y</Required>
             </enabled>
+            <listenaddress type="NetworkField">
+                <Default>0.0.0.0</Default>
+                <Required>Y</Required>
+                <NetMaskAllowed>N</NetMaskAllowed>
+                <WildcardEnabled>N</WildcardEnabled>
+                <ValidationMessage>Please enter a valid IPv4 or IPv6 address.</ValidationMessage>
+            </listenaddress>
             <port type="PortField">
                 <Default>9427</Default>
                 <Required>Y</Required>
