@@ -18,12 +18,10 @@
   <h2>Configure OPNsense</h2>
   <p>Create a repo file at <code>/usr/local/etc/pkg/repos/ping_exporter.conf</code> with the following contents:</p>
   <pre><code>ping_exporter: {
-  url: "pkg+https://&lt;username&gt;.github.io/&lt;repository&gt;/",
-  mirror_type: "http",
+  url: "https://xantu.github.io/opnsense-ping-exporter-plugin/",
   enabled: yes
 }
 </code></pre>
-  <p>Replace <code>&lt;username&gt;</code> and <code>&lt;repository&gt;</code> with the actual GitHub Pages URL for this repository.</p>
 
   <h2>Install or upgrade</h2>
   <pre><code>pkg update
