@@ -25,6 +25,13 @@ if (
     fwrite(STDERR, "Please enter a non-empty YAML configuration before starting Ping Exporter\n");
     exit(1);
 }
+if ($model !== null && (string)$model->general->enabled === '1') {
+    $port = (string)$model->general->port;
+    if (!preg_match('/^[0-9]{1,5}$/D', $port) || (int)$port < 1 || (int)$port > 65535) {
+        fwrite(STDERR, "Please enter a listen port between 1 and 65535\n");
+        exit(1);
+    }
+}
 
 $output = [];
 exec("$service onestatus >/dev/null 2>&1", $output, $status);
@@ -48,7 +55,7 @@ if ($mode !== 'stop') {
             exit(1);
         }
         $output = [];
-        exec("$service onestart 2>&1", $output, $status);
+        exec("$service onestart " . escapeshellarg($port) . " 2>&1", $output, $status);
         if ($status !== 0) {
             fwrite(STDERR, "Unable to start Ping Exporter: " . implode("\n", $output) . "\n");
             exit(1);

@@ -8,6 +8,11 @@
                 <Default>0</Default>
                 <Required>Y</Required>
             </enabled>
+            <port type="PortField">
+                <Default>9427</Default>
+                <Required>Y</Required>
+                <ValidationMessage>Please enter a port between 1 and 65535.</ValidationMessage>
+            </port>
             <config type="TextField">
                 <Default></Default>
                 <Required>Y</Required>
